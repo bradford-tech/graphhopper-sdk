@@ -29,6 +29,7 @@ import type {
   GetClusterSolutionErrors,
   GetClusterSolutionResponses,
   GetGeocodeData,
+  GetGeocodeErrors,
   GetGeocodeResponses,
   GetIsochroneData,
   GetIsochroneResponses,
@@ -85,7 +86,7 @@ export type Options<
  * Calculate a route
  *
  * For the GET request you specify the parameters in the URL and can try it directly in every browser.
- * However, it has some disadvantages when using many points (URL length limit) and the [`custom_model` Feature](#tag/Custom-Model) cannot be used.
+ * However, it has some disadvantages when using many points (URL length limit) and the [`custom_model` Feature](/guides/custom-model) cannot be used.
  * Therefore, our recommended endpoint is the [POST route endpoint](#operation/postRoute).
  *
  */
@@ -303,7 +304,6 @@ export const getMatrixSolution = <ThrowOnError extends boolean = false>(
  * Map-match a GPX file
  *
  * To get a match response you send a GPX file in the body of an HTTP POST request and specify request parameters like the `key` and `profile` in the URL.
- * See below for more supported parameters.
  *
  */
 export const postGpx = <ThrowOnError extends boolean = false>(
@@ -326,12 +326,20 @@ export const postGpx = <ThrowOnError extends boolean = false>(
   });
 
 /**
- * Geocoding Endpoint
+ * Geocode an address or reverse geocode a coordinate
+ *
+ * To find the coordinates of an address or place name, pass it as `q`.
+ * To find addresses and places near a coordinate, pass `reverse=true` and the coordinate as `point`.
+ *
  */
 export const getGeocode = <ThrowOnError extends boolean = false>(
   options?: Options<GetGeocodeData, ThrowOnError>,
-): RequestResult<GetGeocodeResponses, unknown, ThrowOnError> =>
-  (options?.client ?? client).get<GetGeocodeResponses, unknown, ThrowOnError>({
+): RequestResult<GetGeocodeResponses, GetGeocodeErrors, ThrowOnError> =>
+  (options?.client ?? client).get<
+    GetGeocodeResponses,
+    GetGeocodeErrors,
+    ThrowOnError
+  >({
     security: [
       {
         in: "query",
@@ -346,8 +354,6 @@ export const getGeocode = <ThrowOnError extends boolean = false>(
 /**
  * Solve a route optimization problem
  *
- *
- * Start by reading the [introduction](#tag/Route-Optimization-API) to the Route Optimization API.
  *
  * To solve a new vehicle routing problem, make a HTTP POST to this URL
  *

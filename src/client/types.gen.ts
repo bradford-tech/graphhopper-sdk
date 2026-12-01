@@ -113,53 +113,97 @@ export type ClusterConfigurationClustering = {
 };
 
 export type GeocodingResponse = {
+  /**
+   * The results.
+   */
   hits?: Array<GeocodingLocation>;
   /**
-   * in ms
+   * The language of the names in `hits`. `default` means that each name is in the local language.
    */
-  took?: number;
+  locale?: string;
 };
 
+/**
+ * A result. Not every provider fills every field.
+ */
 export type GeocodingLocation = {
   point?: GeocodingPoint;
   /**
-   * The OSM ID of the entity
+   * The bounding box of the result as `minLon,minLat,maxLon,maxLat`.
    */
-  osm_id?: number;
+  extent?: [number, number, number, number];
   /**
-   * N = node, R = relation, W = way
+   * The outline of the result as a GeoJSON geometry. Only with `geometry=true`, and only where an outline is known.
    */
-  osm_type?: string;
+  geometry?: {
+    [key: string]: unknown;
+  };
   /**
-   * The OSM key of the entity
-   */
-  osm_key?: string;
-  /**
-   * The name of the entity. Can be a boundary, POI, address, etc
+   * The name of the result, such as a place, street or point of interest. The `nominatim` and `opencagedata` providers return the full address.
    */
   name?: string;
   /**
-   * The country of the address
+   * The OpenStreetMap ID of the result, together with `osm_type`.
+   */
+  osm_id?: number;
+  /**
+   * The OpenStreetMap element type: `N` for node, `W` for way, `R` for relation.
+   */
+  osm_type?: "N" | "W" | "R";
+  /**
+   * The key of the OpenStreetMap tag that describes the result, such as `place` or `highway`.
+   */
+  osm_key?: string;
+  /**
+   * The value of that tag, such as `city` or `residential`.
+   */
+  osm_value?: string;
+  /**
+   * The country.
    */
   country?: string;
   /**
-   * The city of the address
+   * The two-letter ISO 3166-1 code of the country, such as `DE`.
    */
-  city?: string;
+  countrycode?: string;
   /**
-   * The state of the address
+   * The state.
    */
   state?: string;
   /**
-   * The street of the address
+   * The administrative region between state and county.
+   */
+  stateDistrict?: string;
+  /**
+   * The county.
+   */
+  county?: string;
+  /**
+   * The city.
+   */
+  city?: string;
+  /**
+   * The district or suburb within the city.
+   */
+  district?: string;
+  /**
+   * The neighbourhood or quarter within the district.
+   */
+  locality?: string;
+  /**
+   * The street.
    */
   street?: string;
   /**
-   * The housenumber of the address
+   * The house number.
    */
   housenumber?: string;
   /**
-   * The postcode of the address
+   * The same as `housenumber`.
+   */
+  house_number?: string;
+  /**
+   * The postcode.
    */
   postcode?: string;
 };
@@ -168,11 +212,11 @@ export type GeocodingPoint = {
   /**
    * Latitude
    */
-  lat?: number;
+  lat: number;
   /**
    * Longitude
    */
-  lng?: number;
+  lng: number;
 };
 
 export type MatrixRequest = {
@@ -186,23 +230,23 @@ export type MatrixRequest = {
    */
   to_points?: Array<Array<number>>;
   /**
-   * See `point_hints`of symmetrical matrix
+   * Street name hints for the `from_points`, to better snap them to the road network, as with `point_hints`.
    */
   from_point_hints?: Array<string>;
   /**
-   * See `point_hints`of symmetrical matrix
+   * Street name hints for the `to_points`, to better snap them to the road network, as with `point_hints`.
    */
   to_point_hints?: Array<string>;
   /**
-   * See `snap_preventions` of symmetrical matrix
+   * Types of roads not to snap the points to, for example `bridge`.
    */
   snap_preventions?: Array<string>;
   /**
-   * See `curbsides`of symmetrical matrix
+   * On which side of the road each of the `from_points` should be relative to the driver, as with `curbsides`.
    */
   from_curbsides?: Array<string>;
   /**
-   * See `curbsides`of symmetrical matrix
+   * On which side of the road each of the `to_points` should be relative to the driver, as with `curbsides`.
    */
   to_curbsides?: Array<string>;
   /**
@@ -226,7 +270,7 @@ export type SymmetricalMatrixRequest = {
    */
   point_hints?: Array<string>;
   /**
-   * Optional parameter. 'Snapping' is the process of finding the closest road location for GPS coordinates provided in the `points` array. The `snap_preventions` array allows you to prevent snapping to specific types of roads. For example, if the array includes `bridge`, then the routing engine will avoid snapping to a bridge, even if it is the closest road for the given point. Note that once snapped the routing algorithm can still route over bridges (or the other values). To avoid this you need to use the `custom_model`.
+   * Optional parameter. *Snapping* is the process of finding the closest road location for GPS coordinates provided in the `points` array. The `snap_preventions` array allows you to prevent snapping to specific types of roads. For example, if the array includes `bridge`, then the routing engine will avoid snapping to a bridge, even if it is the closest road for the given point. Note that once snapped the routing algorithm can still route over bridges (or the other values). To avoid this you need to use the `custom_model`.
    */
   snap_preventions?: Array<
     "motorway" | "trunk" | "bridge" | "ford" | "tunnel" | "ferry"
@@ -298,7 +342,7 @@ export type RouteRequest = {
    */
   point_hints?: Array<string>;
   /**
-   * Optional parameter. 'Snapping' is the process of finding the closest road location for GPS coordinates provided in the `points` array. The `snap_preventions` array allows you to prevent snapping to specific types of roads. For example, if the array includes `bridge`, then the routing engine will avoid snapping to a bridge, even if it is the closest road for the given point. Note that once snapped the routing algorithm can still route over bridges (or the other values). To avoid this you need to use the `custom_model`.
+   * Optional parameter. *Snapping* is the process of finding the closest road location for GPS coordinates provided in the `points` array. The `snap_preventions` array allows you to prevent snapping to specific types of roads. For example, if the array includes `bridge`, then the routing engine will avoid snapping to a bridge, even if it is the closest road for the given point. Note that once snapped the routing algorithm can still route over bridges (or the other values). To avoid this you need to use the `custom_model`.
    */
   snap_preventions?: Array<
     "motorway" | "trunk" | "bridge" | "ford" | "tunnel" | "ferry"
@@ -323,7 +367,7 @@ export type RouteRequest = {
   /**
    * Optional parameter. The following path details are available: `street_name`, `street_ref`, `street_destination`, `leg_time`, `leg_distance`, `roundabout`, `country`, `time`, `distance`, `max_speed`,
    * `max_weight`, `max_width`, `toll`, `road_class`, `road_class_link`, `road_access`, `road_environment`, `hazmat`, `hazmat_tunnel`, `hazmat_water`,
-   * `lanes`, `surface`, `smoothness`, `hike_rating`, `mtb_rating`, `foot_network`, `bike_network`. Read more about the usage of path details [here](https://discuss.graphhopper.com/t/2539).
+   * `lanes`, `surface`, `smoothness`, `hike_rating`, `mtb_rating`, `foot_network`, `bike_network`. The forum has [examples for path details](https://discuss.graphhopper.com/t/2539).
    *
    */
   details?: Array<string>;
@@ -353,7 +397,6 @@ export type RouteRequest = {
    * Allows changing the encoding of location data in the response. The default is polyline encoding, which is compact
    * but requires special client code to unpack. (We provide it in our JavaScript client library!)
    * Set this parameter to `false` to switch the encoding to simple coordinate pairs like `[lon,lat]`, or `[lon,lat,elevation]`.
-   * See the description of the response format for more information.
    *
    */
   points_encoded?: boolean;
@@ -386,7 +429,7 @@ export type RouteRequest = {
    * not too similar to each other. Limitation: works with custom_model but not with custom profiles.
    * With `round_trip`, the route will get you back to where you started. This is meant for fun (think of
    * a bike trip), so we will add some randomness.
-   * You can control both of these features with additional parameters, see below.
+   * The `alternative_route.*` and `round_trip.*` parameters control both features.
    *
    */
   algorithm?: "round_trip" | "alternative_route";
@@ -418,7 +461,7 @@ export type RouteRequest = {
 };
 
 /**
- * The custom_model modifies the routing behaviour of the specified profile. See the [detailed documentation](#tag/Custom-Model).
+ * The custom_model modifies the routing behaviour of the specified profile. The [Custom Model guide](/guides/custom-model) describes it in detail.
  * Below is a complete request example in Berlin that limits all speeds to 100km/h, excludes motorways and makes shorter routes a bit more likely than the default due to a higher distance_influence.
  * Note that it also includes the `"ch.disable": true` parameter which is required to make use of `custom_model`.
  *
@@ -457,30 +500,30 @@ export type RouteRequest = {
  */
 export type CustomModel = {
   /**
-   * See [speed customization](#tag/Custom-Model/Customizing-speed)
+   * Rules that change the speed of certain road segments, see [Customizing speed](/guides/custom-model#customizing-speed).
    */
   speed?: Array<{
     [key: string]: unknown;
   }>;
   /**
-   * See [priority customization](#tag/Custom-Model/Customizing-priority)
+   * Rules that change the priority of certain road segments, see [Customizing priority](/guides/custom-model#customizing-priority).
    */
   priority?: Array<{
     [key: string]: unknown;
   }>;
   /**
-   * Use higher values to prefer shorter routes. See [here](#tag/Custom-Model/Customizing-distance_influence) for more details.
+   * Use higher values to prefer shorter routes, see [Customizing distance_influence](/guides/custom-model#customizing-distance_influence).
    */
   distance_influence?: number;
   /**
-   * Areas are given in a GeoJson format as FeatureCollection. See more details and an example [here](#tag/Custom-Model/Define-areas).
+   * Areas are given in a GeoJson format as FeatureCollection. [Limit rules to certain areas](/guides/custom-model#limit-rules-to-certain-areas) has an example.
    *
    */
   areas?: FeatureCollection;
 };
 
 /**
- * The custom_model modifies the routing behaviour of the given `profile`. See the [detailed documentation](#tag/Custom-Model).
+ * The custom_model modifies the routing behaviour of the given `profile`. The [Custom Model guide](/guides/custom-model) describes it in detail.
  * Here is a complete example that limits all speeds to 100km/h, avoids motorways and makes shorter routes a bit more likely than the default due to a higher distance_influence.
  *
  * ```json
@@ -504,23 +547,23 @@ export type CustomModel = {
  */
 export type CustomModelForProfile = {
   /**
-   * See [speed customization](#tag/Custom-Model/Customizing-speed)
+   * Rules that change the speed of certain road segments, see [Customizing speed](/guides/custom-model#customizing-speed).
    */
   speed?: Array<{
     [key: string]: unknown;
   }>;
   /**
-   * See [priority customization](#tag/Custom-Model/Customizing-priority)
+   * Rules that change the priority of certain road segments, see [Customizing priority](/guides/custom-model#customizing-priority).
    */
   priority?: Array<{
     [key: string]: unknown;
   }>;
   /**
-   * Use higher values to prefer shorter routes. See [here](#tag/Custom-Model/Customizing-distance_influence) for more details.
+   * Use higher values to prefer shorter routes, see [Customizing distance_influence](/guides/custom-model#customizing-distance_influence).
    */
   distance_influence?: number;
   /**
-   * Areas are given in a GeoJson format. Currently only one format is supported: one object with type Feature, a geometry with type Polygon and optional (but ignored) id and properties fields. See more details and an example [here](#tag/Custom-Model/Define-areas).
+   * Areas are given in a GeoJson format. Currently only one format is supported: one object with type Feature, a geometry with type Polygon and optional (but ignored) id and properties fields. [Limit rules to certain areas](/guides/custom-model#limit-rules-to-certain-areas) has an example.
    *
    */
   areas?: {
@@ -591,7 +634,7 @@ export type BBox = {
 export type FeatureCollection = {
   type?: "FeatureCollection";
   /**
-   * A FeatureCollection is an array of type "Feature" from GeoJSON
+   * A GeoJSON FeatureCollection, an array of `Feature` objects.
    */
   features?: Array<{
     type?: "Feature";
@@ -601,12 +644,12 @@ export type FeatureCollection = {
 
 export type RouteResponsePath = {
   /**
-   * The total distance, in meters. To get this information for one 'leg' please read [this blog post](https://www.graphhopper.com/blog/2019/11/28/routing-api-using-path-details/).
+   * The total distance, in meters. For each leg separately, use [path details](https://www.graphhopper.com/blog/2019/11/28/routing-api-using-path-details/).
    *
    */
   distance?: number;
   /**
-   * The total travel time, in milliseconds. To get this information for one 'leg' please read [this blog post](https://www.graphhopper.com/blog/2019/11/28/routing-api-using-path-details/).
+   * The total travel time, in milliseconds. For each leg separately, use [path details](https://www.graphhopper.com/blog/2019/11/28/routing-api-using-path-details/).
    *
    */
   time?: number;
@@ -624,7 +667,7 @@ export type RouteResponsePath = {
   snapped_waypoints?: unknown & (EncodedLineString | LineString);
   /**
    * Whether the `points` and `snapped_waypoints` fields are polyline-encoded strings rather than JSON arrays
-   * of coordinates. See the field description for more information on the two formats.
+   * of coordinates.
    *
    */
   points_encoded?: boolean;
@@ -710,7 +753,7 @@ export type RouteResponsePath = {
    * Details, as requested with the `details` parameter. Consider the value `{"street_name": [[0,2,"Frankfurter Straße"],[2,6,"Zollweg"]]}`.
    * In this example, the route uses two streets: The first, Frankfurter Straße, is
    * used between `points[0]` and `points[2]`, and the second, Zollweg, between `points[2]` and `points[6]`.
-   * Read more about the usage of path details [here](https://discuss.graphhopper.com/t/2539).
+   * The forum has [examples for path details](https://discuss.graphhopper.com/t/2539).
    *
    */
   details?: {
@@ -836,7 +879,7 @@ export type Request = {
    */
   vehicle_types?: Array<VehicleType>;
   /**
-   * Specifies the orders of the type "service". These are, for example, pickups, deliveries, or other stops to be visited by the specified vehicles. Each of these orders contains only one location.
+   * Specifies the orders of type `service`. These are, for example, pickups, deliveries, or other stops to be visited by the specified vehicles. Each of these orders contains only one location.
    */
   services?: Array<Service>;
   /**
@@ -875,6 +918,9 @@ export type Vehicle = {
    * An array of shift configurations for this vehicle.
    */
   shifts?: Array<Shift>;
+  /**
+   * If this is omitted, the vehicle has no fixed start: the route begins at the first stop, which the optimization chooses. Combine it with `end_address` to plan routes with a fixed end and a free start.
+   */
   start_address?: Address;
   /**
    * If this is omitted AND return_to_depot is true then the vehicle needs to return to its start_address.
@@ -898,7 +944,7 @@ export type Vehicle = {
    */
   latest_start?: number;
   /**
-   * Controls departure preference when latest_start is set. "late" (default) departs as late as possible while meeting all time windows. "early" departs as early as possible, eliminating waiting time along the route. Ignored without latest_start. (beta)
+   * Controls departure preference when `latest_start` is set. `late` (default) departs as late as possible while meeting all time windows. `early` departs as early as possible, eliminating waiting time along the route. Ignored without `latest_start`. (beta)
    */
   departure_preference?: "early" | "late";
   /**
@@ -930,7 +976,7 @@ export type Vehicle = {
    */
   max_jobs?: number;
   /**
-   * Specifies the minimum number of jobs a vehicle should load. This is a soft constraint, i.e. if it is not possible to fulfill “min_jobs”, we will still try to get as close as possible to this constraint.
+   * Specifies the minimum number of jobs a vehicle should load. This is a soft constraint, i.e. if it is not possible to fulfill `min_jobs`, we will still try to get as close as possible to this constraint.
    */
   min_jobs?: number;
   /**
@@ -944,7 +990,7 @@ export type Vehicle = {
 };
 
 /**
- * The routing profile. It determines the network, speed and other physical attributes used when computing the route. See the section about [routing profiles](#tag/Map-Data-and-Routing-Profiles) for more details and valid profile values.
+ * The routing profile. It determines the network, speed and other physical attributes used when computing the route. The valid values are listed in [Map Data and Routing Profiles](/guides/map-data-and-routing-profiles).
  */
 export type VehicleProfileId = string;
 
@@ -956,6 +1002,9 @@ export type Shift = {
    * A unique identifier for this vehicle's shift.
    */
   shift_id?: string;
+  /**
+   * If this is omitted, the vehicle has no fixed start: the route begins at the first stop, which the optimization chooses. Combine it with `end_address` to plan routes with a fixed end and a free start.
+   */
   start_address?: Address;
   /**
    * If this is omitted AND return_to_depot is true then the vehicle needs to return to its start_address.
@@ -974,7 +1023,7 @@ export type Shift = {
    */
   latest_start?: number;
   /**
-   * Controls departure preference when latest_start is set. "late" (default) departs as late as possible while meeting all time windows. "early" departs as early as possible, eliminating waiting time along the route. Ignored without latest_start. (beta)
+   * Controls departure preference when `latest_start` is set. `late` (default) departs as late as possible while meeting all time windows. `early` departs as early as possible, eliminating waiting time along the route. Ignored without `latest_start`. (beta)
    */
   departure_preference?: "early" | "late";
   /**
@@ -1141,11 +1190,11 @@ export type VehicleType = {
    */
   cost_per_activation?: number;
   /**
-   * Specifies whether traffic should be considered. If "tomtom" is used and this is false, free-flow travel times from TomTom are calculated. If this is true, historical traffic information is used. Traffic data is not yet available for "openstreetmap", so setting this to true has no effect when using OpenStreetMap.
+   * Specifies whether traffic should be considered. If `tomtom` is used and this is false, free-flow travel times from TomTom are calculated. If this is true, historical traffic information is used. Traffic data is not yet available for `openstreetmap`, so setting this to true has no effect when using OpenStreetMap.
    */
   consider_traffic?: boolean;
   /**
-   * Specifies the network data provider. Either use [`openstreetmap`](#tag/Map-Data-and-Routing-Profiles/OpenStreetMap) (default) or [`tomtom`](#tag/Map-Data-and-Routing-Profiles/TomTom) (add-on required).
+   * Specifies the network data provider. Either use [`openstreetmap`](/guides/map-data-and-routing-profiles#openstreetmap) (default) or [`tomtom`](/guides/map-data-and-routing-profiles#tomtom-multinet) (add-on required).
    */
   network_data_provider?: "openstreetmap" | "tomtom";
 };
@@ -1182,7 +1231,7 @@ export type Service = {
    */
   setup_time?: number;
   /**
-   * Specifies an array of time window objects (see TimeWindow object below). Specify the time either with the recommended Unix timestamp (the number of seconds since 1970-01-01) or you can count the seconds relative to Monday morning 00:00 and define the whole week in seconds. For example, Monday 9am is represented by 9 hours * 3600 sec/hour = 32400. Wednesday 1pm corresponds to 2 days * 24 hours/day * 3600 sec/hour + 13 hours * 3600 sec/hour = 219600. See our tutorial for more information.
+   * Specifies an array of time window objects. Specify the time either with the recommended Unix timestamp (the number of seconds since 1970-01-01) or you can count the seconds relative to Monday morning 00:00 and define the whole week in seconds. For example, Monday 9am is represented by 9 hours * 3600 sec/hour = 32400. Wednesday 1pm corresponds to 2 days * 24 hours/day * 3600 sec/hour + 13 hours * 3600 sec/hour = 219600. See our tutorial for more information.
    */
   time_windows?: Array<TimeWindow>;
   /**
@@ -1240,7 +1289,7 @@ export type Shipment = {
    */
   required_skills?: Array<string>;
   /**
-   * Specifies an array of allowed vehicles, i.e. an array of vehicle IDs. For example, if this shipment can only be handled by EITHER "technician_peter" OR "technician_stefan", specify this as follows: ["technician_peter","technician_stefan"].
+   * Specifies an array of allowed vehicles, i.e. an array of vehicle IDs. For example, if this shipment can only be handled by EITHER `technician_peter` OR `technician_stefan`, specify this as follows: `["technician_peter","technician_stefan"]`.
    */
   allowed_vehicles?: Array<string>;
   /**
@@ -1275,7 +1324,7 @@ export type Stop = {
    */
   setup_time?: number;
   /**
-   * Specifies an array of time window objects (see time window object below). For example, if an item needs to be delivered between 7am and 10am then specify the array as follows: [ { "earliest": 25200, "latest" : 32400 } ] (starting the day from 0 in seconds).
+   * Specifies an array of time window objects. For example, if an item needs to be delivered between 7am and 10am then specify the array as follows: `[ { "earliest": 25200, "latest" : 32400 } ]` (starting the day from 0 in seconds).
    */
   time_windows?: Array<TimeWindow>;
   /**
@@ -1327,7 +1376,7 @@ export type Optimization = {
    */
   free_insertion?: boolean;
   /**
-   * When `free_insertion` is enabled, ungrouped orders can be inserted anywhere, including inside groups. Use this property to specify groups where ungrouped orders should NOT be inserted. This is useful when you have groups like "asap" (must be served first) or "last" (must be served last) that should stay compact. For example, with `free_insertion_exempt_groups: ["asap", "last"]`, ungrouped orders can be inserted freely between other groups, but not inside the "asap" or "last" groups, and not between start and "asap" or between "last" and end when using `in_direct_sequence` relations with these groups.
+   * When `free_insertion` is enabled, ungrouped orders can be inserted anywhere, including inside groups. Use this property to specify groups where ungrouped orders should NOT be inserted. This is useful when you have groups like `asap` (must be served first) or `last` (must be served last) that should stay compact. For example, with `free_insertion_exempt_groups: ["asap", "last"]`, ungrouped orders can be inserted freely between other groups, but not inside the "asap" or "last" groups, and not between start and "asap" or between "last" and end when using `in_direct_sequence` relations with these groups.
    */
   free_insertion_exempt_groups?: Array<string>;
   /**
@@ -1349,7 +1398,7 @@ export type Routing = {
    */
   consider_traffic?: boolean;
   /**
-   * Specifies the data provider. Read more about it [here](#tag/Map-Data-and-Routing-Profiles).
+   * Specifies the data provider, see [Map Data and Routing Profiles](/guides/map-data-and-routing-profiles).
    */
   network_data_provider?: "openstreetmap" | "tomtom";
   /**
@@ -1365,7 +1414,7 @@ export type Routing = {
    */
   return_snapped_waypoints?: boolean;
   /**
-   * Optional parameter. 'Snapping' is the process of finding the closest road location for GPS coordinates provided in the `points` array. The `snap_preventions` array allows you to prevent snapping to specific types of roads. For example, if the array includes `bridge`, then the routing engine will avoid snapping to a bridge, even if it is the closest road for the given point. Note that once snapped the routing algorithm can still route over bridges (or the other values). To avoid this you need to use the `custom_model`.
+   * Optional parameter. *Snapping* is the process of finding the closest road location for GPS coordinates provided in the `points` array. The `snap_preventions` array allows you to prevent snapping to specific types of roads. For example, if the array includes `bridge`, then the routing engine will avoid snapping to a bridge, even if it is the closest road for the given point. Note that once snapped the routing algorithm can still route over bridges (or the other values). To avoid this you need to use the `custom_model`.
    */
   snap_preventions?: Array<
     "motorway" | "trunk" | "bridge" | "ford" | "tunnel" | "ferry"
@@ -1420,7 +1469,7 @@ export type Objective = {
    * ]
    * ```
    *
-   * #### Balance Objective (Beta)
+   * **Balance Objective (Beta)**
    *
    * The `balance` objective type provides a more sophisticated approach to workload balancing compared to `min-max`.
    * While `min-max` only minimizes the maximum route value, `balance` optimizes for equal distribution of work across all drivers
@@ -1491,7 +1540,7 @@ export type Objective = {
 
 export type CostMatrix = {
   /**
-   * Type of cost matrix. Currently "default" and "google" are supported.
+   * Type of cost matrix. Currently `default` and `google` are supported.
    */
   type?: "default" | "google";
   location_ids?: Array<string>;
@@ -1784,7 +1833,7 @@ export type Detail = {
    */
   id?: string;
   /**
-   * Reason code (most likely reason). See `reasons` array for additional probable reasons.
+   * Reason code of the most likely reason. `reasons` lists further probable ones.
    *
    * Code   |  Reason
    * :------|:---------
@@ -1918,7 +1967,7 @@ export type Activity = {
   location_id?: string;
   address?: ResponseAddress;
   /**
-   * Arrival time at this activity in seconds. If type is `start`, this is not available (since it makes no sense to have `arr_time` at start). However, `end_time` is available and actually means \"departure time\" at start location. It is important to note that `arr_time` does not necessarily mean \"start of underlying activity\", it solely means arrival time at activity location. If this activity has no time windows and if there are no further preparation times, `arr_time` is equal to activity start time.
+   * Arrival time at this activity in seconds. If type is `start`, this is not available (since it makes no sense to have `arr_time` at start). However, `end_time` is available and actually means *departure time* at start location. It is important to note that `arr_time` does not necessarily mean \"start of underlying activity\", it solely means arrival time at activity location. If this activity has no time windows and if there are no further preparation times, `arr_time` is equal to activity start time.
    */
   arr_time?: number;
   /**
@@ -2006,7 +2055,7 @@ export type GetRouteData = {
      */
     point_hint?: Array<string>;
     /**
-     * Optional parameter. 'Snapping' is the process of finding the closest road location for GPS coordinates provided in the `point` parameter. The `snap_prevention` parameter allows you to prevent snapping to specific types of roads. For example, if `snap_prevention` is set to bridge, the routing engine will avoid snapping to a bridge, even if it is the closest road for the given `point`. Current supported values: `motorway`, `trunk`, `ferry`, `tunnel`, `bridge` and `ford`. Multiple values are specified like `snap_prevention=ferry&snap_prevention=motorway`. Note that once snapped the routing algorithm can still route over bridges (or the other values). To avoid this you need to use the `custom_model`.
+     * Optional parameter. *Snapping* is the process of finding the closest road location for GPS coordinates provided in the `point` parameter. The `snap_prevention` parameter allows you to prevent snapping to specific types of roads. For example, if `snap_prevention` is set to bridge, the routing engine will avoid snapping to a bridge, even if it is the closest road for the given `point`. Current supported values: `motorway`, `trunk`, `ferry`, `tunnel`, `bridge` and `ford`. Multiple values are specified like `snap_prevention=ferry&snap_prevention=motorway`. Note that once snapped the routing algorithm can still route over bridges (or the other values). To avoid this you need to use the `custom_model`.
      *
      */
     snap_prevention?: Array<string>;
@@ -2031,7 +2080,7 @@ export type GetRouteData = {
     /**
      * Optional parameter. The following path details are available: `street_name`, `street_ref`, `street_destination`, `leg_time`, `leg_distance`, `roundabout`, `country`, `time`, `distance`, `max_speed`,
      * `max_weight`, `max_width`, `toll`, `road_class`, `road_class_link`, `road_access`, `road_environment`, `hazmat`, `hazmat_tunnel`, `hazmat_water`,
-     * `lanes`, `surface`, `smoothness`, `hike_rating`, `mtb_rating`, `foot_network`, `bike_network`. Read more about the usage of path details [here](https://discuss.graphhopper.com/t/2539).
+     * `lanes`, `surface`, `smoothness`, `hike_rating`, `mtb_rating`, `foot_network`, `bike_network`. The forum has [examples for path details](https://discuss.graphhopper.com/t/2539).
      *
      */
     details?: Array<string>;
@@ -2039,7 +2088,7 @@ export type GetRouteData = {
      * Normally, the calculated route will visit the points in the order you specified them.
      * If you have more than two points, you can set this parameter to `"true"` and the points may be re-ordered to minimize the total travel time.
      * Keep in mind that the limits on the number of locations of the Route Optimization API applies, and the request costs more credits.
-     * If you set it to "true" then it cannot be used with `ch.disable: true`. If you still want to use the custom model with route optimization, then you'll need to use the [Profiles API](#tag/Custom-Profiles).
+     * If you set it to `true`, it cannot be used with `ch.disable: true`. If you still want to use the custom model with route optimization, then you'll need to use the [Profiles API](#tag/Custom-Profiles).
      *
      */
     optimize?: string;
@@ -2062,7 +2111,6 @@ export type GetRouteData = {
      * Allows changing the encoding of location data in the response. The default is polyline encoding, which is compact
      * but requires special client code to unpack. (We provide it in our JavaScript client library!)
      * Set this parameter to `false` to switch the encoding to simple coordinate pairs like `[lon,lat]`, or `[lon,lat,elevation]`.
-     * See the description of the response format for more information.
      *
      */
     points_encoded?: boolean;
@@ -2094,7 +2142,7 @@ export type GetRouteData = {
      * not too similar to each other. Limitation: works with custom_model but not with custom profiles.
      * With `round_trip`, the route will get you back to where you started. This is meant for fun (think of
      * a bike trip), so we will add some randomness.
-     * You can control both of these features with additional parameters, see below.
+     * The `alternative_route.*` and `round_trip.*` parameters control both features.
      *
      */
     algorithm?: "round_trip" | "alternative_route";
@@ -2216,7 +2264,7 @@ export type GetIsochroneData = {
      */
     buckets?: number;
     /**
-     * If `false` the flow goes from point to the polygon, if `true` the flow goes from the polygon "inside" to the point.
+     * If `false` the flow goes from point to the polygon, if `true` the flow goes from inside the polygon to the point.
      * Example use case for `false`&#58; *How many potential customer can be reached within 30min travel time from your store* vs. `true`&#58; *How many customers can reach your store within 30min travel time.*
      *
      */
@@ -2257,15 +2305,15 @@ export type GetMatrixData = {
      */
     point_hint?: Array<string>;
     /**
-     * For the from_point parameter. See point_hint
+     * The `point_hint` for `from_point`.
      */
     from_point_hint?: Array<string>;
     /**
-     * For the to_point parameter. See point_hint
+     * The `point_hint` for `to_point`.
      */
     to_point_hint?: Array<string>;
     /**
-     * Optional parameter. 'Snapping' is the process of finding the closest road location for GPS coordinates provided in the `point` parameter. The `snap_prevention` parameter allows you to prevent snapping to specific types of roads. For example, if `snap_prevention` is set to bridge, the routing engine will avoid snapping to a bridge, even if it is the closest road for the given `point`. Current supported values: `motorway`, `trunk`, `ferry`, `tunnel`, `bridge` and `ford`. Multiple values are specified like `snap_prevention=ferry&snap_prevention=motorway`. Note that once snapped the routing algorithm can still route over bridges (or the other values). To avoid this you need to use the `custom_model`.
+     * Optional parameter. *Snapping* is the process of finding the closest road location for GPS coordinates provided in the `point` parameter. The `snap_prevention` parameter allows you to prevent snapping to specific types of roads. For example, if `snap_prevention` is set to bridge, the routing engine will avoid snapping to a bridge, even if it is the closest road for the given `point`. Current supported values: `motorway`, `trunk`, `ferry`, `tunnel`, `bridge` and `ford`. Multiple values are specified like `snap_prevention=ferry&snap_prevention=motorway`. Note that once snapped the routing algorithm can still route over bridges (or the other values). To avoid this you need to use the `custom_model`.
      *
      */
     snap_prevention?: Array<string>;
@@ -2274,15 +2322,15 @@ export type GetMatrixData = {
      */
     curbside?: Array<"any" | "right" | "left">;
     /**
-     * Curbside setting for the from_point parameter. See curbside.
+     * The `curbside` for `from_point`.
      */
     from_curbside?: Array<"any" | "right" | "left">;
     /**
-     * Curbside setting for the to_point parameter. See curbside.
+     * The `curbside` for `to_point`.
      */
     to_curbside?: Array<"any" | "right" | "left">;
     /**
-     * Specifies which arrays should be included in the response. Specify one or more of the following options 'weights', 'times', 'distances'. To specify more than one array use e.g. out_array=times&out_array=distances. The units of the entries of distances are meters, of times are seconds and of weights is arbitrary and it can differ for different vehicles or versions of this API.
+     * Specifies which arrays should be included in the response. Specify one or more of the following options `weights`, `times`, `distances`. To specify more than one array use e.g. `out_array=times&out_array=distances`. The units of the entries of distances are meters, of times are seconds and of weights is arbitrary and it can differ for different vehicles or versions of this API.
      */
     out_array?: Array<string>;
     /**
@@ -2388,7 +2436,7 @@ export type PostGpxData = {
     /**
      * Optional parameter. The following path details are available: `street_name`, `street_ref`, `street_destination`, `leg_time`, `leg_distance`, `roundabout`, `country`, `time`, `distance`, `max_speed`,
      * `max_weight`, `max_width`, `toll`, `road_class`, `road_class_link`, `road_access`, `road_environment`, `hazmat`, `hazmat_tunnel`, `hazmat_water`,
-     * `lanes`, `surface`, `smoothness`, `hike_rating`, `mtb_rating`, `foot_network`, `bike_network`. Read more about the usage of path details [here](https://discuss.graphhopper.com/t/2539).
+     * `lanes`, `surface`, `smoothness`, `hike_rating`, `mtb_rating`, `foot_network`, `bike_network`. The forum has [examples for path details](https://discuss.graphhopper.com/t/2539).
      *
      */
     details?: Array<string>;
@@ -2406,7 +2454,6 @@ export type PostGpxData = {
      * Allows changing the encoding of location data in the response. The default is polyline encoding, which is compact
      * but requires special client code to unpack. (We provide it in our JavaScript client library!)
      * Set this parameter to `false` to switch the encoding to simple coordinate pairs like `[lon,lat]`, or `[lon,lat,elevation]`.
-     * See the description of the response format for more information.
      *
      */
     points_encoded?: boolean;
@@ -2428,87 +2475,119 @@ export type GetGeocodeData = {
   path?: never;
   query?: {
     /**
-     * A textual description of the address you are looking for. Required for forward geocoding. Note that the `default` geocoding provider does prefix searches preferable for "autocomplete" use cases, but
-     * may lead to sub-optimal results if used without user interaction. See e.g. `provider=nominatim` as an appropriate alternative for less interactive use cases.
+     * The address or place name to search for. Required unless `reverse=true`.
+     * The `default` provider also matches the beginning of words, which suits autocomplete,
+     * but can give worse results for complete addresses without user interaction. For those, consider `provider=nominatim`.
      *
      */
     q?: string;
     /**
-     * Display the search results for the specified `locale`. For the default geocoding provider `en`, `fr`, `es`, `de`, `pt`, `ru` and `it` are supported. Otherwise leave the locale empty.
-     */
-    locale?: string;
-    /**
-     * Specify the maximum number of results to return
-     */
-    limit?: number;
-    /**
-     * It is `required` to be `true` if you want to do a reverse geocoding request. If it is `true`, `point` must be defined as well, and `q` must not be used.
+     * If `true`, finds addresses and places near `point`, and ignores `q`.
      */
     reverse?: boolean;
     /**
-     * If `true`, the output will be formatted.
-     */
-    debug?: boolean;
-    /**
-     * _Forward geocoding_: The location bias in the format 'latitude,longitude' e.g. point=45.93272,11.58803. _Reverse geocoding_: The location to find amenities, cities.
+     * A coordinate as `latitude,longitude`.
+     * With `reverse=true`, it is required: the coordinate to find addresses and places near.
+     * Otherwise, the `default` provider ranks results near it higher, see `location_bias_scale` and `zoom`.
+     *
      */
     point?: string;
     /**
-     * The provider parameter is currently under development and can fall back to `default` at any time.
-     * The intend is to provide alternatives to our default geocoder. Each provider has its own strenghts and might fit better for certain scenarios, so it's worth to compare the different providers.
-     * To try it append the `provider`parameter to the URL like `&provider=nominatim`,
-     * the result structure should be identical in all cases - if not, please report this back to us.
-     * Keep in mind that some providers do not support certain parameters or don't return some fields, for example `osm_id` and `osm_type` are not supported by every geocoding provider.
-     * If you would like to use additional parameters of one of the providers, but it's not available for the GraphHopper Geocoding API, yet? Please contact us.
-     *
-     * The credit costs can be different for all providers - see [here](https://support.graphhopper.com/support/solutions/articles/44000718211-what-is-one-credit-) for more information about it.
-     *
-     * Currently, only the default provider supports autocompletion of partial search strings.
-     *
-     * All providers support normal "forward" geocoding and reverse geocoding via `reverse=true`.
-     *
-     * #### Default (`provider=default`)
-     *
-     * This provider returns results of our internal geocoding engine. It is best suited for use cases with user interaction as it does prefix searches required for an "autocomplete" use case
-     * (a user types an address into a search field).
-     *
-     * In addition to the above documented parameters the following parameters are possible:
-     *
-     * * `osm_tag` - you can filter `key:value` or exclude places with certain OpenStreetMap tags `!key:value`. E.g. `osm_tag=tourism:museum` or just the key `osm_tag=tourism`. To exclude multiple tags you add multiple `osm_tag` parameters.
-     * * `location_bias_scale` - describes how much the prominence of a result should still be taken into account. Sensible values go from 0.0 (ignore prominence almost completely) to 1.0 (prominence has approximately the same influence as the location). The default is 0.2.
-     * * `zoom` - describes the radius around the center to focus on. This is a number that should correspond roughly to the map zoom parameter of a corresponding map. The default is zoom=16.
-     * * `bbox` - the expected format is `minLon,minLat,maxLon,maxLat`. This requires reverse=false.
-     * * `radius` - the search radius in km for the reverse search. This requires reverse=true.
-     *
-     * #### Nominatim (`provider=nominatim`)
-     *
-     * The GraphHopper Directions API uses a commercially hosted Nominatim geocoder (hosted by [OpenCageData](https://opencagedata.com/)). It is best suited for use cases without or less user interaction
-     * like batch processing or detailed location data retrieval. It is not suited for "autocomplete".
-     *
-     * In addition to the above documented parameters we currently support the following parameters:
-     *
-     * * countrycode - The country code is a two letter code as defined by the ISO 3166-1 Alpha 2 standard. E.g. gb for the United Kingdom, fr for France, us for United States.
-     * * bounds - the expected format is `minLon,minLat,maxLon,maxLat`
-     *
-     * #### OpenCage Data (`provider=opencagedata`)
-     *
-     * This provider returns results from the OpenCageData geocoder which you can try [here](https://geocoder.opencagedata.com/demo).
-     * The difference to the `nominatim` provider is that [other geocoders](https://opencagedata.com/credits) might be used under the hood.
-     *
-     * In addition to the above documented parameters OpenCage Data allows to use the following parameters, which can be used as documented [here](https://geocoder.opencagedata.com/api#forward-opt):
-     *
-     * * countrycode - The country code is a two letter code as defined by the ISO 3166-1 Alpha 2 standard. E.g. gb for the United Kingdom, fr for France, us for United States.
-     * * bounds - the expected format is `minLon,minLat,maxLon,maxLat`
+     * The language of the names in the results, as a language code such as `de`.
+     * The `default` provider supports `cs`, `de`, `en`, `es`, `fr`, `hu`, `it`, `pl`, `pt`, `ru`, `sk` and `uk`.
+     * Without `locale`, or with another language, it returns each name in the local language.
+     * The `nominatim` and `opencagedata` providers return English names without `locale`.
      *
      */
-    provider?: string;
+    locale?: string;
+    /**
+     * The maximum number of results. At most 10 on free plans, and at most 5 with `geometry=true`.
+     */
+    limit?: number;
+    /**
+     * The geocoder that answers the request; the [Geocoding](#tag/Geocoding) introduction compares them.
+     */
+    provider?: "default" | "nominatim" | "opencagedata";
+    /**
+     * Only returns results with this OpenStreetMap tag, given as `key:value` or just `key`, for example `tourism:museum` or `tourism`.
+     * With `!` in front, excludes results with this tag instead, for example `!place`.
+     * Repeat the parameter for several tags.
+     * Supported by the `default` provider only.
+     *
+     */
+    osm_tag?: Array<string>;
+    /**
+     * Only returns results inside this box, given as `minLon,minLat,maxLon,maxLat`. Not with `reverse=true`.
+     * Supported by the `default` provider only.
+     *
+     */
+    bbox?: string;
+    /**
+     * How much the prominence of a result still counts next to its distance from `point`,
+     * from `0` (hardly at all) to `1` (about as much as the distance). Not with `reverse=true`.
+     * Supported by the `default` provider only.
+     *
+     */
+    location_bias_scale?: number;
+    /**
+     * How large the area around `point` is in which results rank higher, as a map zoom level: the higher, the smaller the area.
+     * Not with `reverse=true`.
+     * Supported by the `default` provider only.
+     *
+     */
+    zoom?: number;
+    /**
+     * The search radius around `point` in kilometers. Only with `reverse=true`.
+     * Supported by the `default` provider only.
+     *
+     */
+    radius?: number;
+    /**
+     * If `true`, each result also contains its outline as `geometry`, where one is known. `limit` is then at most 5.
+     * Supported by the `default` provider only.
+     *
+     */
+    geometry?: boolean;
+    /**
+     * Only returns results in this country, given as a two-letter ISO 3166-1 code such as `de`.
+     * Supported by the `nominatim` and `opencagedata` providers.
+     *
+     */
+    countrycode?: string;
+    /**
+     * Prefers results inside this box, given as `minLon,minLat,maxLon,maxLat`.
+     * Supported by the `nominatim` and `opencagedata` providers.
+     *
+     */
+    bounds?: string;
   };
   url: "/geocode";
 };
 
+export type GetGeocodeErrors = {
+  /**
+   * Your request is not valid. For example, `q` is missing, or `limit` is too high.
+   */
+  400: GhError;
+  /**
+   * Authentication necessary
+   */
+  401: GhError;
+  /**
+   * API limit reached.
+   */
+  429: GhError;
+  /**
+   * Internal server error. We get notified automatically and fix this asap.
+   */
+  500: GhError;
+};
+
+export type GetGeocodeError = GetGeocodeErrors[keyof GetGeocodeErrors];
+
 export type GetGeocodeResponses = {
   /**
-   * An array found locations
+   * The results
    */
   200: GeocodingResponse;
 };
@@ -2572,7 +2651,7 @@ export type AsyncVrpError = AsyncVrpErrors[keyof AsyncVrpErrors];
 
 export type AsyncVrpResponses = {
   /**
-   * A jobId you can use to retrieve your solution from the server - see solution endpoint.
+   * The job id, to fetch the solution with [`GET /vrp/solution/{jobId}`](/openapi/route-optimization/getsolution).
    */
   200: JobId;
 };
@@ -2687,7 +2766,7 @@ export type AsyncClusteringProblemError =
 
 export type AsyncClusteringProblemResponses = {
   /**
-   * A jobId you can use to retrieve your solution from the server - see solution endpoint.
+   * The job id, to fetch the solution with [`GET /cluster/solution/{jobId}`](/openapi/clustering/getclustersolution).
    */
   200: JobId;
 };
