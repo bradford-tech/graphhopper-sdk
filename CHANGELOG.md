@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/bradford-tech/graphhopper-sdk/compare/graphhopper-sdk-v0.1.7...graphhopper-sdk-v0.2.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **spec:** GeocodingResponse.took and the debug query parameter are removed. The provider query parameter is now "default" | "nominatim" | "opencagedata" instead of string, and GeocodingLocation.osm_type is now "N" | "W" | "R" instead of string. GeocodingPoint.lat and lng are now required.
+
+### Features
+
+* **spec:** expand geocoding types, remove took and debug ([#61](https://github.com/bradford-tech/graphhopper-sdk/issues/61)) ([cf1a525](https://github.com/bradford-tech/graphhopper-sdk/commit/cf1a525844c0eb18d41bcbf162f3831a7b5bf77e))
+
 ## [0.1.7](https://github.com/bradford-tech/graphhopper-sdk/compare/graphhopper-sdk-v0.1.6...graphhopper-sdk-v0.1.7) (2026-11-20)
 
 
