@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/bradford-tech/graphhopper-sdk/compare/graphhopper-sdk-v0.2.0...graphhopper-sdk-v0.2.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **spec:** document unassigned reason codes 34 and -1 ([#65](https://github.com/bradford-tech/graphhopper-sdk/issues/65)) ([83632e5](https://github.com/bradford-tech/graphhopper-sdk/commit/83632e500beeb400f1ee9be78ef3b76257c00458))
+
 ## [0.2.0](https://github.com/bradford-tech/graphhopper-sdk/compare/graphhopper-sdk-v0.1.7...graphhopper-sdk-v0.2.0) (2026-12-01)
 
 
