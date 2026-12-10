@@ -1854,10 +1854,16 @@ export type Detail = {
    * 31 | could not be assigned due to max service time constraint
    * 32 | could not be assigned due to max working time constraint
    * 33 | could not be assigned due to max route duration constraint
+   * 34 | cannot be visited within the shift of the vehicle (earliest_start to latest_end)
    * 50 | underlying location cannot be accessed over road network by at least one vehicle
    * 51 | location is isolated and cannot reach any other location over road network
    * 52 | location cannot reach the end location of any vehicle over road network
    * 53 | could not be assigned without a leg that has no road connection
+   * -1 | cannot determine a particular reason
+   *
+   * Code 2 covers both the time windows of the jobs and the shift of the vehicle: a job without any time window gets code 2 when it no longer fits before `latest_end`. If no job of the problem has a time window and no vehicle has a time window break, only the shift can be the cause, and `reasons` then lists code 34 right after code 2.
+   *
+   * Code -1 is not a reason of its own: no particular reason could be determined for the job.
    *
    */
   code?: number;
