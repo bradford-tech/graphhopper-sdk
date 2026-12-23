@@ -401,7 +401,7 @@ export type RouteRequest = {
    */
   points_encoded?: boolean;
   /**
-   * Use `true` to enable the flexible mode to use the `custom_model` or any of the following options below.
+   * Use `true` to enable the flexible mode (not available for the free plan). Required for `custom_model`, `headings` (except with `algorithm=round_trip`), `heading_penalty` and `pass_through`.
    *
    */
   "ch.disable"?: boolean;
@@ -409,7 +409,8 @@ export type RouteRequest = {
   /**
    * Favour a heading direction for a certain point. Specify either one heading for the start point or as many as there are points.
    * In this case headings are associated by their order to the specific points. Headings are given as north based clockwise angle between 0 and 360 degree.
-   * This headings parameter also influences the tour generated with `algorithm=round_trip` and forces the initial direction.  Requires `ch.disable=true`.
+   * Requires `ch.disable=true`.
+   * This headings parameter also influences the tour generated with `algorithm=round_trip` and forces the initial direction (in this case `ch.disable=true` is not required).
    *
    */
   headings?: Array<number>;
@@ -426,10 +427,11 @@ export type RouteRequest = {
   /**
    * Rather than looking for the shortest or fastest path, this parameter lets you solve two different problems related to routing:
    * With `alternative_route`, we give you not one but several routes that are close to optimal, but
-   * not too similar to each other. Limitation: works with custom_model but not with custom profiles.
+   * not too similar to each other. Works with `custom_model` and custom profiles.
    * With `round_trip`, the route will get you back to where you started. This is meant for fun (think of
    * a bike trip), so we will add some randomness.
    * The `alternative_route.*` and `round_trip.*` parameters control both features.
+   * Both work without `ch.disable=true`.
    *
    */
   algorithm?: "round_trip" | "alternative_route";
@@ -2121,14 +2123,15 @@ export type GetRouteData = {
      */
     points_encoded?: boolean;
     /**
-     * Use `true` to enable the flexible mode to use the `custom_model` or any of the following options below.
+     * Use `true` to enable the flexible mode (not available for the free plan). Required for `custom_model`, `heading` (except with `algorithm=round_trip`), `heading_penalty` and `pass_through`.
      *
      */
     "ch.disable"?: boolean;
     /**
      * Favour a heading direction for a certain point. Specify either one heading for the start point or as many as there are points.
      * In this case headings are associated by their order to the specific points. Headings are given as north based clockwise angle between 0 and 360 degree.
-     * This parameter also influences the tour generated with `algorithm=round_trip` and forces the initial direction.  Requires `ch.disable=true`.
+     * Requires `ch.disable=true`.
+     * This parameter also influences the tour generated with `algorithm=round_trip` and forces the initial direction (in this case `ch.disable=true` is not required).
      *
      */
     heading?: Array<number>;
@@ -2145,10 +2148,11 @@ export type GetRouteData = {
     /**
      * Rather than looking for the shortest or fastest path, this parameter lets you solve two different problems related to routing:
      * With `alternative_route`, we give you not one but several routes that are close to optimal, but
-     * not too similar to each other. Limitation: works with custom_model but not with custom profiles.
+     * not too similar to each other. Works with `custom_model` and custom profiles.
      * With `round_trip`, the route will get you back to where you started. This is meant for fun (think of
      * a bike trip), so we will add some randomness.
      * The `alternative_route.*` and `round_trip.*` parameters control both features.
+     * Both work without `ch.disable=true`.
      *
      */
     algorithm?: "round_trip" | "alternative_route";
